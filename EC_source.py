@@ -393,6 +393,7 @@ for iR in range(Nr-2, -1, -1):
         vT_on_c_loc = np.sqrt(Te_loc/mass) / light_speed
         arg_theta0 = R_in / R_loc * N_in * np.cos(theta_in)
         theta0_loc = compute_theta_res(arg_theta0, P_loc, Omega_ce_loc/omega_b)
+        # Theta loc from (19)
         N0_loc = compute_N(theta0_loc, P_loc, Omega_ce_loc, omega_b)
         sigma_loc = light_speed / (omega_b * N0_loc * W0)
         Power_loc = vec_Power[iR+1]
