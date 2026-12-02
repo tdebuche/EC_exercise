@@ -22,14 +22,14 @@ epsilon0 = 8.854e-12     # vaccum permittivity [F/m]
 Ne0 = 1.0e19                  # maximum electron density [m^{-3}]
 # maximum of electron temperature [J] (Warning: kB included)
 Te0 = 2.0e3 * 1.602e-19
-B0 = 1.4                      # magnetic field on axis [T]
+B0 = 1.5                     # magnetic field on axis [T]
 R0 = 1.0                      # major radius [m]
 a0 = 0.25                     # minor radius [m]
 
 
 # Beam inputs
 harmonic = 2                  # harmonic of the cyclotron frequency
-theta_in = np.pi/2 + 0.1      # Toroidal angle of injection
+theta_in = np.pi/2 +0.3    # Toroidal angle of injection
 omega_b = 7.8e10 * 2 * np.pi  # beam pulsation [Hz]
 W0 = 0.02                     # beam width [m]
 Power_in = 1                  # power input of the beam [W]
@@ -378,6 +378,21 @@ Dn = np.zeros((Nr, 2*Nv, Nv))
 
 # Computation of the resonant diffusion coefficient and
 # the numerical and theoretical power deposition
+vec_theta = np.zeros(Nr)
+vec_theta[Nr-1]= theta_in                   
+for iR in range(Nr-2, -1, -1):
+    Power_absorbed = 0.
+    R_loc = vec_R[iR]
+    Ne_loc = vec_Ne[iR]
+    Te_loc = vec_Te[iR]
+    B_loc = B0 * R0 / R_loc
+    Omega_ce_loc = charge * B_loc / mass
+    omega_p_loc = np.sqrt(Ne_loc * charge**2 / (epsilon0 * mass))
+    P_loc = 1 - (omega_p_loc/omega_b)**2
+    vT_on_c_loc = np.sqrt(Te_loc/mass) / light_speed
+    arg_theta0 = R_in / R_loc * N_in * np.cos(theta_in)
+    theta0_loc = compute_theta_res(arg_theta0, P_loc, Omega_ce_loc/omega_b)
+    vec_theta[iR] = theta0_loc    
 tau_loc = 0.
 for iR in range(Nr-2, -1, -1):
     Power_absorbed = 0.
@@ -464,6 +479,7 @@ for iR in range(Nr-2, -1, -1):
 
 # Save arrays in prevision of their exploitation
 np.save('vec_R.npy', vec_R)
+np.save('vec_theta.npy', vec_theta)
 np.save('vec_Ne.npy', vec_Ne)
 np.save('vec_Te.npy', vec_Te)
 np.save('Vpar.npy', Vpar)
