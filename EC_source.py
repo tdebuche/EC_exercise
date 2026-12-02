@@ -63,7 +63,7 @@ for iR in range(Nr):
 
 def compute_N(theta_loc, P_loc, omega_ce_loc, omega_b_loc):
     """
-    @brief Compute the refractive index
+    @brief Compute the refractive index from (12) and (13)
     """
     normalized_freq = omega_ce_loc / omega_b_loc
     R_loc = (P_loc - normalized_freq) / (1 - normalized_freq)
@@ -80,7 +80,7 @@ def compute_N(theta_loc, P_loc, omega_ce_loc, omega_b_loc):
 
 def compute_theta_res(lambda_loc, P_loc, Omegace_on_omegab_loc):
     """
-    @brief Compute the resonant angle
+    @brief Compute the resonant angle from (17) and (15)/(16)
     """
     lambda2 = lambda_loc**2
     tmp1 = P_loc**2 * (2*lambda2 - P_loc) + \
@@ -111,7 +111,7 @@ def compute_theta_res(lambda_loc, P_loc, Omegace_on_omegab_loc):
 
 def compute_Theta2_n(rho, theta, Ntheta, P_loc, omega_ce_loc, omega_b_loc, vpar, vperp):
     """
-    @brief Compute |Theta_n|^2
+    @brief Compute |Theta_n|^2 from (9) (9) and (10)
     """
     normalized_freq = omega_ce_loc / omega_b_loc
     R_loc = (P_loc - normalized_freq) / (1 - normalized_freq)
@@ -132,7 +132,7 @@ def compute_Theta2_n(rho, theta, Ntheta, P_loc, omega_ce_loc, omega_b_loc, vpar,
 
 def compute_E2(Power_loc, R_loc, theta_loc, N_theta_loc, omega_p_loc, Omega_ce_loc, omega_b_loc):
     """
-    @brief Compute the electric field given the power of the beam
+    @brief Compute the electric field given the power of the beam  from (27)
     """
     omega2_p = omega_p_loc**2
     Omega2_ce = Omega_ce_loc**2
@@ -154,7 +154,7 @@ def compute_E2(Power_loc, R_loc, theta_loc, N_theta_loc, omega_p_loc, Omega_ce_l
 
 def Compute_Gm_derivatives(zn, m):
     """
-    @brief Compute gm(zn) and its derivatives
+    @brief Compute gm(zn) and its derivatives to get Bessel derivative to compute A and B Appendix B (finally too get alpha)
     """
     if (m == 0):
         Gm = np.sinh(zn) / zn
@@ -244,7 +244,7 @@ def Compute_usefull_derivatives(xn, yn, m):
 
 def Compute_A_B(omega_b, omega_p, Omega_ce, N0, theta, n_beam):
     """
-    @brief Compute BigA and BigB
+    @brief Compute BigA and BigB from (34) and (35)
     """
     P_loc = 1 - (omega_p/omega_b)**2
     Npar = N0 * np.cos(theta)
@@ -313,7 +313,7 @@ def Compute_Dn_and_Pabs(vpar, vperp, iR, vT_on_c, omega_b, Omega_ce, P_loc, thet
     Dn_loc = np.sqrt(np.pi) * charge**2 * N0_loc * E2_loc * Theta2_n / \
         (2 * mass**2 * omega_b * sigma * abs(vpar) * vT_on_c) * \
         np.exp(-((theta_res - theta0_loc)/sigma)**2)
-    Power = vperp**3 * Dn_loc * np.exp(- energy/2)
+    Power = vperp**3 * Dn_loc * np.exp(- energy/2) 
 
     return Dn_loc, Power
 
@@ -337,7 +337,7 @@ def Compute_Dn_and_Pabs_vec(vpar, vperp, vT_on_c, omega_b, Omega_ce, P_loc, thet
     Dn = np.transpose(Dn)
     energy = np.transpose(energy)
     Power = vperp**3 * Dn * np.exp(- energy/2)
-    return Dn, Power
+    return Dn, Power difference entre les 2 programmes
 
 
 parser = argparse.ArgumentParser()
