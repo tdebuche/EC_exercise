@@ -337,7 +337,7 @@ def Compute_Dn_and_Pabs_vec(vpar, vperp, vT_on_c, omega_b, Omega_ce, P_loc, thet
     Dn = np.transpose(Dn)
     energy = np.transpose(energy)
     Power = vperp**3 * Dn * np.exp(- energy/2)
-    return Dn, Power difference entre les 2 programmes
+    return Dn, Power
 
 
 parser = argparse.ArgumentParser()
