@@ -476,6 +476,9 @@ for iR in range(Nr-2, -1, -1):
     vec_Power[iR] = vec_Power[iR+1] - Power_absorbed
     vec_Albajar[iR] = Power_in * np.exp(-tau_loc)
 
+sigma= 1/(N_in*W0*omega_b/light_speed)
+print("sigma=",sigma)
+
 
 # Save arrays in prevision of their exploitation
 np.save('vec_R.npy', vec_R)
@@ -486,4 +489,4 @@ np.save('Vpar.npy', Vpar)
 np.save('Vperp.npy', Vperp)
 np.save('vec_Power.npy', vec_Power)
 np.save('vec_Albajar.npy', vec_Albajar)
-np.save('Dn.npy', Dn)
+np.save('Dn.npy', Dn) 
