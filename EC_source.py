@@ -28,10 +28,10 @@ a0 = 0.25                     # minor radius [m]
 
 
 # Beam inputs
-harmonic = 2                  # harmonic of the cyclotron frequency
-theta_in = np.pi/2 +0.3    # Toroidal angle of injection
-omega_b = 7.8e10 * 2 * np.pi  # beam pulsation [Hz]
-W0 = 0.02                     # beam width [m]
+harmonic = 2                 # harmonic of the cyclotron frequency
+theta_in = np.pi/2 +0.2    # Toroidal angle of injection
+omega_b = 7.8e10 *2* np.pi  # beam pulsation [Hz]
+W0 = 0.02                 # beam width [m]
 Power_in = 1                  # power input of the beam [W]
 
 
@@ -313,6 +313,7 @@ def Compute_Dn_and_Pabs(vpar, vperp, iR, vT_on_c, omega_b, Omega_ce, P_loc, thet
     Dn_loc = np.sqrt(np.pi) * charge**2 * N0_loc * E2_loc * Theta2_n / \
         (2 * mass**2 * omega_b * sigma * abs(vpar) * vT_on_c) * \
         np.exp(-((theta_res - theta0_loc)/sigma)**2)
+    Dn_loc = np.where(np.abs(vpar) < 0.05, 0., Dn_loc)
     Power = vperp**3 * Dn_loc * np.exp(- energy/2) 
 
     return Dn_loc, Power
@@ -337,6 +338,8 @@ def Compute_Dn_and_Pabs_vec(vpar, vperp, vT_on_c, omega_b, Omega_ce, P_loc, thet
     Dn = np.transpose(Dn)
     energy = np.transpose(energy)
     Power = vperp**3 * Dn * np.exp(- energy/2)
+    #Dn[np.abs(vpar) < 0.02, :] = 0.
+    #Power[np.abs(vpar) < 0.02, :] = 0.
     return Dn, Power
 
 
@@ -421,7 +424,7 @@ for iR in range(Nr-2, -1, -1):
         mu_loc = light_speed**2 * mass / Te_loc
         harmonic0 = omega_b * np.sqrt(1 - Npar_loc**2) / Omega_ce_loc
 
-        if (math.ceil(harmonic0) == harmonic):
+        if (math.ceil(harmonic0) >= harmonic):
             [Big_A_loc, Big_B_loc] = Compute_A_B(omega_b, omega_p_loc, Omega_ce_loc,
                                                  N0_loc, theta0_loc, harmonic)
             Pn_loc = np.pi*math.factorial(2*harmonic+1) / (2**harmonic*math.factorial(harmonic))**2 * \
@@ -476,9 +479,6 @@ for iR in range(Nr-2, -1, -1):
     vec_Power[iR] = vec_Power[iR+1] - Power_absorbed
     vec_Albajar[iR] = Power_in * np.exp(-tau_loc)
 
-sigma= 1/(N_in*W0*omega_b/light_speed)
-print("sigma=",sigma)
-
 
 # Save arrays in prevision of their exploitation
 np.save('vec_R.npy', vec_R)
@@ -489,4 +489,48 @@ np.save('Vpar.npy', Vpar)
 np.save('Vperp.npy', Vperp)
 np.save('vec_Power.npy', vec_Power)
 np.save('vec_Albajar.npy', vec_Albajar)
-np.save('Dn.npy', Dn) 
+np.save('Dn.npy', Dn)
+np.savez(
+    'parameters.npz',
+
+    # Physical constants
+    charge=charge,
+    mass=mass,
+    light_speed=light_speed,
+    epsilon0=epsilon0,
+
+    # Plasma parameters
+    Ne0=Ne0,
+    Te0=Te0,
+    B0=B0,
+    R0=R0,
+    a0=a0,
+
+    # Wave parameters
+    harmonic=harmonic,
+    theta_in=theta_in,
+    omega_b=omega_b,
+    W0=W0,
+    Power_in=Power_in,
+
+    # Grid parameters
+    vmax=vmax,
+    Nv=Nv,
+    Nr=Nr,
+    dVpar=dVpar,
+    dVperp=dVperp,
+    dR=dR,
+
+    # Velocity grids
+    Vpar=Vpar,
+    Vperp=Vperp,
+
+    # Radial profiles
+    vec_R=vec_R,
+    vec_Ne=vec_Ne,
+    vec_Te=vec_Te,
+    vec_theta=vec_theta,
+    vec_Power=vec_Power
+)
+
+np.save('Dn.npy', Dn)

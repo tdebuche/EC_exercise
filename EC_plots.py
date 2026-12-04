@@ -8,6 +8,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
+
+
 # Load arrays for their exploitation
 vec_R = np.load('vec_R.npy')
 vec_theta = np.load('vec_theta.npy')
@@ -20,6 +22,47 @@ vec_Albajar = np.load('vec_Albajar.npy')
 Dn= np.load('Dn.npy')
 
 
+
+with np.load('parameters.npz') as parameters:
+
+    # Physical constants
+    charge = parameters['charge'].item()
+    mass = parameters['mass'].item()
+    light_speed = parameters['light_speed'].item()
+    epsilon0 = parameters['epsilon0'].item()
+
+    # Plasma inputs
+    Ne0 = parameters['Ne0'].item()
+    Te0 = parameters['Te0'].item()
+    B0 = parameters['B0'].item()
+    R0 = parameters['R0'].item()
+    a0 = parameters['a0'].item()
+
+    # Beam inputs
+    harmonic = parameters['harmonic'].item()
+    theta_in = parameters['theta_in'].item()
+    omega_b = parameters['omega_b'].item()
+    W0 = parameters['W0'].item()
+    Power_in = parameters['Power_in'].item()
+
+    # Numerical inputs
+    vmax = parameters['vmax'].item()
+    Nv = parameters['Nv'].item()
+    Nr = parameters['Nr'].item()
+
+    dVpar = parameters['dVpar'].item()
+    dVperp = parameters['dVperp'].item()
+    dR = parameters['dR'].item()
+
+    # Grids and profiles
+    Vpar = parameters['Vpar']
+    Vperp = parameters['Vperp']
+    vec_R = parameters['vec_R']
+    vec_Ne = parameters['vec_Ne']
+    vec_Te = parameters['vec_Te']
+    vec_theta = parameters['vec_theta']
+    
+    
 # Plot the density, temperature and Power profiles
 fig0 = plt.figure(0, figsize=(10, 10))
 ax01 = fig0.add_subplot(511)
@@ -49,9 +92,11 @@ fig0.show()
 # Compute the position of maximum absorption
 dP_on_dR = np.diff(vec_Power)
 iR_max = np.argmax(dP_on_dR)
-
-data = np.transpose(Dn[iR_max, :, :])
-
+print(iR_max)
+iR = iR_max -4
+data = np.transpose(Dn[iR, :, :])
+Omega_ce_loc = charge * B0 * R0 / (mass * vec_R[iR])
+D_norm = Omega_ce_loc * vec_Te[iR] / mass
 # Colormap: white -> blue -> red
 cmap = mcolors.LinearSegmentedColormap.from_list(
     "custom",
@@ -83,7 +128,7 @@ pcm = ax1.scatter(
     cmap=cmap,
     vmin=0,
     vmax=np.nanmax(data),
-    s=50,
+    s=10,
     marker="s",
     linewidths=0
 )
@@ -97,13 +142,52 @@ ax1.set_xlim(Vpar.min(), Vpar.max())
 ax1.set_ylim(Vperp.min(), Vperp.max())
 
 plt.colorbar(pcm, ax=ax1)
+plt.title(
+    rf'$D_n/(\Omega_{{ce}}v_T^2),\quad'
+    rf'\Omega_{{ce}}v_T^2 = {D_norm:.3e}\ \mathrm{{m^2/s^3}}$'
+    '\n'
+    rf'$W_0 = {W0:.3f}\ \mathrm{{m}},\quad'
+    rf'\theta_{{in}} = \pi/2 {theta_in-np.pi/2:+.3f}$'
+    '\n'
+    rf'$i_R-i_{{R,\max}} = {iR-iR_max:+d}$'
+)
+plt.tight_layout()
+plt.show()
+fig1.savefig(
+    f"Résultats\Dn_W0_{W0:.3f}_ThetaIn_{theta_in:.3f}_iRdiff_{iR-iR_max:+d}.png",
+    dpi=300,
+    bbox_inches='tight'
+)
+"""
+# Find the maximum of Dn
+ipar_max, iperp_max = np.unravel_index(
+    np.nanargmax(Dn[iR_max, :, :]), Dn[iR_max, :, :].shape
+)
+
+vpar_max = Vpar[ipar_max]
+
+plt.figure()
+plt.plot(Vperp, Dn[iR_max, :, :][ipar_max, :])
+plt.xlabel(r'$v_\perp/v_{th}$')
+plt.ylabel(r'$D_n$')
+plt.title(r'$v_\parallel/v_{th} = $' + f'{vpar_max:.4f}')
+plt.grid()
 plt.tight_layout()
 plt.show()
 
+Dn_sum = np.sum(Dn[iR_max, :, :], axis=1)
+
+plt.figure()
+plt.plot(Vpar, Dn_sum)
+plt.xlabel(r'$v_\parallel/v_{th}$')
+plt.ylabel(r'$\sum_{v_\perp} D_n$')
+plt.grid()
+plt.tight_layout()
+plt.show()
 print('P_{abs,tot}^{mod} / P_{abs,tot}^{ana}',
-      (vec_Power[-1] - vec_Power[1])/(vec_Albajar[-1]-vec_Albajar[1]))
+      (vec_Power[-1] - vec_Power[1])/(vec_Albajar[-1]-vec_Albajar[1]))"""
 
 """saving = input("Do you want to save the figures? [y/n] (default = n)")
 if saving == ("y"):
     fig0.savefig("Radial_profiles.png")
-    fig1.savefig("Dn_max.png")"""
+    """
